@@ -2,11 +2,14 @@
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
-    # 비밀번호는 파일에 적지 않고 환경 변수(컴퓨터에 따로 둔 값)에서 가져와요
+    # 비밀번호는 파일에 적지 않고 환경 변수에서 가져와요
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
 
+server:
+  port: ${SERVER_PORT:8081}   # 환경 변수가 없으면 8081번 문
 
-    server:
-      port: ${SERVER_PORT:8081}   # 환경 변수가 없으면 8081
+logging:
+  level:
+    com.sprint.mission.discodeit: info   # 운영에서는 중요한 것만
