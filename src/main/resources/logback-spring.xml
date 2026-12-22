@@ -3,6 +3,8 @@
     <!-- 로그 한 줄의 모양: 날짜 시간 [스레드] 레벨(5칸) 로거이름(36자) - 메시지 -->
     <property name="LOG_PATTERN"
               value="%d{yy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+    <!-- 로그 파일 폴더: 프로젝트 루트/.logs -->
+    <property name="LOG_DIR" value=".logs"/>
 
     <!-- 콘솔(화면)에 출력 -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
@@ -12,7 +14,17 @@
         </encoder>
     </appender>
 
+    <!-- 파일에 저장 -->
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>${LOG_DIR}/discodeit.log</file>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
     </root>
 </configuration>
