@@ -6,3 +6,7 @@ spring:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
+
+
+    server:
+      port: ${SERVER_PORT:8081}   # 환경 변수가 없으면 8081
