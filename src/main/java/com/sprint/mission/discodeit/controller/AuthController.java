@@ -23,7 +23,7 @@ public class AuthController implements AuthApi {
   public ResponseEntity<UserDto> login(@RequestBody LoginRequest loginRequest) {
     UserDto user = authService.login(loginRequest);
     return ResponseEntity
-            .status(HttpStatus.OK)
-            .body(user);
+        .status(HttpStatus.OK)
+        .body(user);
   }
 }

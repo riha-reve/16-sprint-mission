@@ -3,8 +3,6 @@ package com.sprint.mission.discodeit.service;
 import com.sprint.mission.discodeit.dto.data.ReadStatusDto;
 import com.sprint.mission.discodeit.dto.request.ReadStatusCreateRequest;
 import com.sprint.mission.discodeit.dto.request.ReadStatusUpdateRequest;
-import com.sprint.mission.discodeit.entity.ReadStatus;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -18,5 +16,5 @@ public interface ReadStatusService {
 
   ReadStatusDto update(UUID readStatusId, ReadStatusUpdateRequest request);
 
-  void delete(UUID readStatusDtoId);
+  void delete(UUID readStatusId);
 }
