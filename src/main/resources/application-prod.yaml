@@ -1,0 +1,8 @@
+# 운영(prod) 환경: 실제 서비스에서 사용
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # 비밀번호는 파일에 적지 않고 환경 변수(컴퓨터에 따로 둔 값)에서 가져와요
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
