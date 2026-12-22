@@ -1,0 +1,7 @@
+# 개발(dev) 환경: 내 컴퓨터에서 만들 때 사용
+spring:
+  datasource:   # 데이터베이스 연결 정보
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/discodeit
+    username: discodeit_user
+    password: discodeit1234
