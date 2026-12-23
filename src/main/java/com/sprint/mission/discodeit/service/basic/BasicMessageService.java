@@ -23,11 +23,13 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j // 일기장(log) 스티커
 @RequiredArgsConstructor
 @Service
 public class BasicMessageService implements MessageService {
@@ -44,41 +46,46 @@ public class BasicMessageService implements MessageService {
   @Transactional
   @Override
   public MessageDto create(MessageCreateRequest messageCreateRequest,
-      List<BinaryContentCreateRequest> binaryContentCreateRequests) {
+                           List<BinaryContentCreateRequest> binaryContentCreateRequests) {
     UUID channelId = messageCreateRequest.channelId();
     UUID authorId = messageCreateRequest.authorId();
+    log.debug("메시지 생성 시작: channelId={}, authorId={}", channelId, authorId);
 
     Channel channel = channelRepository.findById(channelId)
-        .orElseThrow(
-            () -> new NoSuchElementException("Channel with id " + channelId + " does not exist"));
+            .orElseThrow(() -> {
+              log.warn("메시지 생성 실패 - 없는 채널: channelId={}", channelId);
+              return new NoSuchElementException("Channel with id " + channelId + " does not exist");
+            });
     User author = userRepository.findById(authorId)
-        .orElseThrow(
-            () -> new NoSuchElementException("Author with id " + authorId + " does not exist")
-        );
+            .orElseThrow(() -> {
+              log.warn("메시지 생성 실패 - 없는 작성자: authorId={}", authorId);
+              return new NoSuchElementException("Author with id " + authorId + " does not exist");
+            });
 
     List<BinaryContent> attachments = binaryContentCreateRequests.stream()
-        .map(attachmentRequest -> {
-          String fileName = attachmentRequest.fileName();
-          String contentType = attachmentRequest.contentType();
-          byte[] bytes = attachmentRequest.bytes();
+            .map(attachmentRequest -> {
+              String fileName = attachmentRequest.fileName();
+              String contentType = attachmentRequest.contentType();
+              byte[] bytes = attachmentRequest.bytes();
 
-          BinaryContent binaryContent = new BinaryContent(fileName, (long) bytes.length,
-              contentType);
-          binaryContentRepository.save(binaryContent);
-          binaryContentStorage.put(binaryContent.getId(), bytes);
-          return binaryContent;
-        })
-        .toList();
+              BinaryContent binaryContent = new BinaryContent(fileName, (long) bytes.length,
+                      contentType);
+              binaryContentRepository.save(binaryContent);
+              binaryContentStorage.put(binaryContent.getId(), bytes);
+              return binaryContent;
+            })
+            .toList();
 
     String content = messageCreateRequest.content();
     Message message = new Message(
-        content,
-        channel,
-        author,
-        attachments
+            content,
+            channel,
+            author,
+            attachments
     );
 
     messageRepository.save(message);
+    log.info("메시지 생성 완료: messageId={}", message.getId());
     return messageMapper.toDto(message);
   }
 
@@ -86,24 +93,24 @@ public class BasicMessageService implements MessageService {
   @Override
   public MessageDto find(UUID messageId) {
     return messageRepository.findById(messageId)
-        .map(messageMapper::toDto)
-        .orElseThrow(
-            () -> new NoSuchElementException("Message with id " + messageId + " not found"));
+            .map(messageMapper::toDto)
+            .orElseThrow(
+                    () -> new NoSuchElementException("Message with id " + messageId + " not found"));
   }
 
   @Transactional(readOnly = true)
   @Override
   public PageResponse<MessageDto> findAllByChannelId(UUID channelId, Instant createAt,
-      Pageable pageable) {
+                                                     Pageable pageable) {
     Slice<MessageDto> slice = messageRepository.findAllByChannelIdWithAuthor(channelId,
-            Optional.ofNullable(createAt).orElse(Instant.now()),
-            pageable)
-        .map(messageMapper::toDto);
+                    Optional.ofNullable(createAt).orElse(Instant.now()),
+                    pageable)
+            .map(messageMapper::toDto);
 
     Instant nextCursor = null;
     if (!slice.getContent().isEmpty()) {
       nextCursor = slice.getContent().get(slice.getContent().size() - 1)
-          .createdAt();
+              .createdAt();
     }
 
     return pageResponseMapper.fromSlice(slice, nextCursor);
@@ -112,21 +119,28 @@ public class BasicMessageService implements MessageService {
   @Transactional
   @Override
   public MessageDto update(UUID messageId, MessageUpdateRequest request) {
+    log.debug("메시지 수정 시작: messageId={}", messageId);
     String newContent = request.newContent();
     Message message = messageRepository.findById(messageId)
-        .orElseThrow(
-            () -> new NoSuchElementException("Message with id " + messageId + " not found"));
+            .orElseThrow(() -> {
+              log.warn("메시지 수정 실패 - 없는 메시지: messageId={}", messageId);
+              return new NoSuchElementException("Message with id " + messageId + " not found");
+            });
     message.update(newContent);
+    log.info("메시지 수정 완료: messageId={}", messageId);
     return messageMapper.toDto(message);
   }
 
   @Transactional
   @Override
   public void delete(UUID messageId) {
+    log.debug("메시지 삭제 시작: messageId={}", messageId);
     if (!messageRepository.existsById(messageId)) {
+      log.warn("메시지 삭제 실패 - 없는 메시지: messageId={}", messageId);
       throw new NoSuchElementException("Message with id " + messageId + " not found");
     }
 
     messageRepository.deleteById(messageId);
+    log.info("메시지 삭제 완료: messageId={}", messageId);
   }
 }
