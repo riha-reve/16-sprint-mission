@@ -103,11 +103,13 @@ public class BasicUserService implements UserService {
 
         String newUsername = userUpdateRequest.newUsername();
         String newEmail = userUpdateRequest.newEmail();
-        if (userRepository.existsByEmail(newEmail)) {
+        if (newEmail !=null && ! newEmail.equals(user.getEmail())
+                &&userRepository.existsByEmail(newEmail)) {
             log.warn("사용자 수정 실패 - 이메일 중복: userId={}", userId);
             throw new UserAlreadyExistException("email", newEmail);
         }
-        if (userRepository.existsByUsername(newUsername)) {
+        if (newUsername !=null && !newUsername.equals(user.getUsername())
+                && userRepository.existsByUsername(newUsername)) {
             log.warn("사용자 수정 실패 - 이름 중복: userId={}", userId);
             throw new UserAlreadyExistException("username", newUsername);
         }
