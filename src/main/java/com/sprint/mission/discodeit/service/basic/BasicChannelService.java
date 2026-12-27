@@ -7,6 +7,7 @@ import com.sprint.mission.discodeit.dto.request.PublicChannelUpdateRequest;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
 import com.sprint.mission.discodeit.entity.ReadStatus;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
 import com.sprint.mission.discodeit.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.MessageRepository;
@@ -14,7 +15,6 @@ import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -68,7 +68,7 @@ public class BasicChannelService implements ChannelService {
     return channelRepository.findById(channelId)
             .map(channelMapper::toDto)
             .orElseThrow(
-                    () -> new NoSuchElementException("Channel with id " + channelId + " not found"));
+                    () -> new ChannelNotFoundException(channelId));
   }
 
   @Transactional(readOnly = true)
@@ -94,7 +94,7 @@ public class BasicChannelService implements ChannelService {
     Channel channel = channelRepository.findById(channelId)
             .orElseThrow(() -> {
               log.warn("채널 수정 실패 - 없는 채널: channelId={}", channelId);
-              return new NoSuchElementException("Channel with id " + channelId + " not found");
+              return new ChannelNotFoundException(channelId);
             });
     if (channel.getType().equals(ChannelType.PRIVATE)) {
       log.warn("채널 수정 실패 - 비공개 채널: channelId={}", channelId);
@@ -111,7 +111,7 @@ public class BasicChannelService implements ChannelService {
     log.debug("채널 삭제 시작: channelId={}", channelId);
     if (!channelRepository.existsById(channelId)) {
       log.warn("채널 삭제 실패 - 없는 채널: channelId={}", channelId);
-      throw new NoSuchElementException("Channel with id " + channelId + " not found");
+      throw new ChannelNotFoundException(channelId);
     }
 
     messageRepository.deleteAllByChannelId(channelId);
